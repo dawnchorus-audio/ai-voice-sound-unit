@@ -13,7 +13,7 @@
 html { height: 100%; overflow-x: auto; overflow-y: hidden; background: var(--bg); --inset-b: 0px; --inset-r: 0px; } /* own background: body's (Vintage's screws) stays on the 600 px page */
 /* LUNA on Windows (2026-11-25): the page is about the title bar's height taller and a little wider
    than the window shows, so keep content out of that strip. Measured 20-28 px down, ~10 px right. */
-html.win { --inset-b: 32px; --inset-r: 12px; }
+/* html.win: no inset any more. LUNA before 3.1.4 on Windows sized the page larger than the window (SUB-452, ex HBH-36810); a page inset of --inset-b 32px / --inset-r 12px worked around it until LUNA fixed it. */
 body { box-sizing: border-box; padding-bottom: var(--inset-b); padding-right: var(--inset-r); }
 body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 var(--sans); display: flex; flex-direction: column; height: 100%; overflow: hidden; min-width: 600px; }
 /* height: 100% of html, not 100vh: in LUNA on Windows 100vh can be taller than the window's

@@ -92,9 +92,12 @@ Studio has `min-width` on `body` (`skins/studio.css`); Vintage moves it to the p
 (`#unit .u-face`, 580 px) so a narrower window scrolls inside `#unit`, not the page. The Vintage
 panel fits the window's height; its takes scroll inside the tape. The page takes its height from
 `html` (100%), not `100vh`.
-On Windows LUNA sizes the page about a title bar taller and a little wider than the window shows,
-so `html.win` (set in `main.js`) insets the page 32 px at the bottom and 12 px on the right
-(`--inset-b`, `--inset-r`), confirmed on Windows 2026-11-25; filed as HBH-36810.
+LUNA before 3.1.4 on Windows sized the page about a title bar taller and a little wider than the window showed,
+so `html.win` (set in `main.js`) used to inset the page 32 px at the bottom and 12 px on the right
+(`--inset-b`, `--inset-r`; filed as HBH-36810, now SUB-452). LUNA 3.1.4 fixed it (validated on
+ci-next 3.1.4.10962, from build 10958; at 150 % scaling at most ~2 CSS px stay under the right edge),
+so the inset is 0 again (0.1.4). In a Windows LUNA without the fix the bottom ~28 px and a strip on the
+right are hidden again; the page cannot tell which LUNA it runs in (the SDK gives no LUNA version).
 
 | File | Purpose |
 |---|---|
@@ -177,6 +180,9 @@ Notes from testing on LUNA 3.1 (macOS):
   window and left it black. The SDK has no command to write a file (only `chooseSavePath`),
   so there is no Save button: **Copy Text** only, until LUNA supports downloads.
 - Stretching a clip that ends exactly at the end of its file a long way was unreliable. So generated files carry 300 ms of silence
-  after the audio, clips end before it, stretch is limited to 0.8–1.25×, and clips keep the
-  track's algorithm (no `alg_type` on insert).
+  after the audio, clips end before it, and stretch is limited to 0.8–1.25×.
+- Every clip the Add On places gets an explicit warp algorithm (`alg_type`, `AddOnLogic.algFor`):
+  Monophonic for voice (Speech, Script, Lyrics, Changer), Polyphonic for SFX, Music and anything
+  else. A clip given none gets LUNA's default, which can be Soloist, and Soloist must not be used
+  (2026-12-22). Both are in LUNA's warp menu; the user can change a clip's algorithm afterwards.
 

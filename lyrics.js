@@ -167,7 +167,7 @@ const AddOnLyrics = {
     let limited = 0;
     let clips = 0;
     let track;
-    // No alg_type on the clips: they use the track's own algorithm, like any clip LUNA makes.
+    // Every clip gets Monophonic (voice), never LUNA's default, which can be Soloist (see AddOnLogic.algFor).
     // Sources carry silence after the speech (see main.js decodeToWav), so a stretched clip
     // never reads past the end of its file.
     // The track is made before the transaction (see AddOnLogic.newTrackFor), then every clip goes in as one undo step.
@@ -189,7 +189,7 @@ const AddOnLyrics = {
             const room = tl.seconds(nextStart) - tl.seconds(start);
             const len = room >= genLen ? { seconds: genLen, limited: false } : AddOnLyrics.limitedLength(genLen, room);
             if (len.limited) lineLimited = true;
-            await session.insertClip({ trackUid: track.id, sourceUid: item.sourceUid, startTick: start, stopTick: Math.max(start + 1, after(start, len.seconds)), sourceStartNs: s0, sourceStopNs: Math.max(s0 + 1, s1), name: w.orig.text, lengthFollows: 'time' });
+            await session.insertClip({ trackUid: track.id, sourceUid: item.sourceUid, startTick: start, stopTick: Math.max(start + 1, after(start, len.seconds)), sourceStartNs: s0, sourceStopNs: Math.max(s0 + 1, s1), name: w.orig.text, lengthFollows: 'time', algType: AddOnLogic.algFor('lyrics') });
             clips++;
           }
           if (lineLimited) limited++;
@@ -202,7 +202,7 @@ const AddOnLyrics = {
           seconds = len.seconds;
           if (len.limited) limited++;
         }
-        await session.insertClip({ trackUid: track.id, sourceUid: item.sourceUid, startTick: item.line.startTick, stopTick: Math.max(item.line.startTick + 1, after(item.line.startTick, seconds)), sourceStartNs: 0, sourceStopNs: full, name: item.name, lengthFollows: 'time' });
+        await session.insertClip({ trackUid: track.id, sourceUid: item.sourceUid, startTick: item.line.startTick, stopTick: Math.max(item.line.startTick + 1, after(item.line.startTick, seconds)), sourceStartNs: 0, sourceStopNs: full, name: item.name, lengthFollows: 'time', algType: AddOnLogic.algFor('lyrics') });
         clips++;
       }
     }));

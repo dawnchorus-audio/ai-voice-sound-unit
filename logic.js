@@ -158,6 +158,16 @@ const AddOnLogic = {
     return Math.max(stop, startTick + 1);
   },
 
+  /**
+   * The time-stretch (warp) algorithm for a clip of this kind of result. Always set: a clip given
+   * none gets LUNA's default, which can be Soloist, and Soloist must not be used (2026-12-22).
+   * Voice (speech, scripts, lyrics, voice changer) gets Monophonic; SFX, music and anything else
+   * Polyphonic. Both are in LUNA's warp menu.
+   */
+  algFor(kind) {
+    return ['tts', 'script', 'lyrics', 'vc'].includes(kind) ? 'monophonic' : 'polyphonic';
+  },
+
   /** insertClip for one generated source. Call inside a transaction. */
   insertGenerated(session, { trackUid, playlistUid, item, startTick }) {
     return session.insertClip({
@@ -170,6 +180,7 @@ const AddOnLogic = {
       sourceStopNs: Math.round(item.seconds * 1e9),
       name: item.name,
       lengthFollows: 'time',
+      algType: AddOnLogic.algFor(item.kind),
     });
   },
 

@@ -324,6 +324,25 @@ describe('targets, variations, scripts and history', () => {
     expect(await clipsOn(session, bass)).toEqual([8 * Luna.TICKS_PER_BEAT]);
   });
 
+  it('gives every placed clip a warp algorithm from LUNA\'s menu, never Soloist', async () => {
+    expect(logic.algFor('tts')).toBe('monophonic');
+    expect(logic.algFor('script')).toBe('monophonic');
+    expect(logic.algFor('lyrics')).toBe('monophonic');
+    expect(logic.algFor('vc')).toBe('monophonic');
+    expect(logic.algFor('sfx')).toBe('polyphonic');
+    expect(logic.algFor('music')).toBe('polyphonic');
+    expect(logic.algFor(undefined)).toBe('polyphonic');
+    const { engine, session } = await connected();
+    const speech = { ...(await uploaded(session, 'TTS - hello')), kind: 'tts' };
+    const sfx = { ...(await uploaded(session, 'SFX - door')), kind: 'sfx' };
+    await logic.placeSource(session, speech, logic.captureTarget(session, 'new', 0));
+    await logic.placeSource(session, sfx, logic.captureTarget(session, 'new', 0));
+    await engine.settled();
+    const algs = engine.requests.filter((r) => r.path.endsWith('/insert_clip')).map((r) => r.data?.alg_type);
+    expect(algs).toEqual(['monophonic', 'polyphonic']);
+    expect(algs).not.toContain('soloist');
+  });
+
   it('places variations on tracks of their own', async () => {
     const { engine, session } = await connected();
     const before = session.tracks.items.length;
@@ -633,7 +652,9 @@ describe('lyrics: import, re-voice timing, LRC', () => {
     const c = await Ly.place(session, items, { mode: 'words', trackName: 'C' });
     await engine.settled();
     expect(c.fallbacks).toBe(0);
-    for (const call of engine.requests.filter((r) => r.path.endsWith('/insert_clip'))) expect(call.data?.alg_type).toBeUndefined();
+    const lyricInserts = engine.requests.filter((r) => r.path.endsWith('/insert_clip') && [a.track.id, b.track.id, c.track.id].includes(r.data?.track_uid));
+    expect(lyricInserts.length).toBeGreaterThan(0);
+    for (const call of lyricInserts) expect(call.data.alg_type).toBe('monophonic');
     const wordClips = await clipsOf(c.track);
     expect(wordClips.length).toBe(5); // 3 + 2 words
     expect(wordClips.map(([s]) => s).slice(0, 3)).toEqual(lines[0].words.map((w) => w.startTick));

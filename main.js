@@ -8,8 +8,8 @@ const $ = (id) => document.getElementById(id);
 // Key labels and wording in the page's markup are written for macOS; on Windows say Ctrl+Enter and
 // Windows Credential Manager instead.
 if (!AddOnHelp.isMac) {
-  // LUNA on Windows sizes the page larger than the window shows (the frame and title bar's worth):
-  // the bottom and a strip on the right were hidden. html.win keeps everything inside a safe inset.
+  // html.win marks Windows for CSS. It used to inset the page (32 px bottom, 12 px right) because
+  // LUNA sized the page larger than the window; LUNA 3.1.4 fixed that (SUB-452), so no inset now.
   document.documentElement.classList.add('win');
   for (const k of document.querySelectorAll('button.generate kbd, button.primary kbd')) if (k.textContent === '⌘↩') k.textContent = 'Ctrl+Enter';
   for (const id of ['key-paste', 'key-note']) { const el = document.getElementById(id); if (el) { el.title = el.title.replace(/keychain/g, 'Windows Credential Manager'); el.textContent = el.textContent.replace(/system keychain/g, 'Windows Credential Manager'); } }
@@ -560,7 +560,7 @@ async function finish(job, ctx, parts) {
     const decoded = await decodeToWav(p.bytes);
     const id = uid();
     const name = parts.length > 1 && ctx.layout === 'variations' ? `${ctx.title} #${i + 1}` : (p.name ?? ctx.title);
-    const item = { id, name, label: p.label ?? `#${i + 1}`, ...decoded, ...p.extra };
+    const item = { id, name, label: p.label ?? `#${i + 1}`, kind: ctx.historyKind ?? ctx.kind, ...decoded, ...p.extra };
     const url = URL.createObjectURL(new Blob([decoded.wav], { type: 'audio/wav' }));
     item.url = url;
     blobUrls.set(id, url);
